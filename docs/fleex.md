@@ -1,4 +1,8 @@
-# Target board: Dell Chromebook 3100 2-in-1 ("fleex")
+# Target board: Dell Chromebook 3100 2-in-1 ("grabbiter", fleex family)
+
+Tested hardware: the **3100 2-in-1 (`grabbiter`)**. The non-touch **3100
+(`fleex`)** shows the same sound card in ChromeOS (`sof-glkda7219max`, same
+PCMs 0/1/5/6/99, 4-channel internal mic), so it uses the same driver.
 
 Scope: **SOF only.** First and only target for now. Research only (2026-12-18).
 

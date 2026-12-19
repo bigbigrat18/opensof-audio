@@ -5,7 +5,8 @@ Chromebook running Windows. With the setup program it takes about 5 minutes.
 
 > **Supported right now:** Gemini Lake Chromebooks with a **DA7219** headset
 > codec and a **MAX98357A** speaker amp. This was tested on the
-> **Dell Chromebook 3100 / 3100 2-in-1 (`fleex`)**. Other boards aren't
+> **Dell Chromebook 3100 2-in-1 (`grabbiter`)**; the non-touch 3100
+> (`fleex`) has the same chips and should work too. Other boards aren't
 > supported yet (see [Is my Chromebook supported?](#is-my-chromebook-supported)).
 > Pull requests for more Chromebooks are welcome: see
 > [CONTRIBUTING.md](../CONTRIBUTING.md).
@@ -181,7 +182,8 @@ turn Secure Boot back on.
 
 | Board / chips | Status |
 |---|---|
-| Gemini Lake + DA7219 + MAX98357A (Dell 3100 `fleex`) | ✅ tested |
+| Gemini Lake + DA7219 + MAX98357A (Dell 3100 2-in-1 `grabbiter`) | ✅ tested |
+| Dell 3100 non-touch (`fleex`), same chips | 🤞 should work, test in progress |
 | Other Gemini Lake boards with DA7219 + MAX98357A | 🤞 should work, untested: please report! |
 | Gemini Lake with other codecs (RT5682, CS42L42, ...) | ❌ not yet |
 | Apollo Lake, Comet Lake, Jasper Lake, Tiger Lake, Alder Lake, ... | ❌ not yet |

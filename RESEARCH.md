@@ -3,7 +3,7 @@
 Status: research only (2026-12-18). Building and testing start next session.
 
 **Scope: Intel SOF only.** No AVS, no AMD. First target board is the Dell
-Chromebook 3100 2-in-1 (`fleex`, Gemini Lake). See [docs/fleex.md](docs/fleex.md).
+Chromebook 3100 2-in-1 (`grabbiter`, Gemini Lake). See [docs/fleex.md](docs/fleex.md).
 
 ## TL;DR
 

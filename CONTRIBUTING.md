@@ -1,7 +1,7 @@
 # Contributing
 
 **Pull requests are welcome, especially for other Chromebooks.** 🎉 The
-driver was written on a single board (Dell Chromebook 3100, `fleex`). The
+driver was written on a single board (Dell Chromebook 3100 2-in-1, `grabbiter`). The
 best way to get yours working is to tell us what's in it and test builds.
 
 ## Ways to help
