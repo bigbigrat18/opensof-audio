@@ -24,9 +24,10 @@ CoolStar's **free, open-source** bus, codec and amp drivers.
 | **Microphone** endpoint: built-in mics (DMIC, 2 of the 4 mic inputs) | ✅ |
 | Headset mic (switches in when a headset is plugged in) | 🧪 built, not tested yet |
 
-Tested on the **Dell Chromebook 3100 2-in-1 (`fleex`, Gemini Lake)** with
-DA7219 + MAX98357A. Other Gemini Lake boards with the same two chips should
-work but haven't been tested yet. See [docs/fleex.md](docs/fleex.md) for the board notes
+Tested on the **Dell Chromebook 3100 2-in-1 (`grabbiter`, Gemini Lake)** with
+DA7219 + MAX98357A. The non-touch **Dell Chromebook 3100 (`fleex`)** has the
+same chips (checked in ChromeOS) and is being tested next. Other Gemini Lake
+boards with the same two chips should work but haven't been tested yet. See [docs/fleex.md](docs/fleex.md) for the board notes
 and hardware test log, and [RESEARCH.md](RESEARCH.md) for background.
 
 ## Known issues (to be fixed later)
