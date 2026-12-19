@@ -88,9 +88,16 @@ installer/    Inno Setup script for the setup .exe
 
 ## Roadmap
 
-1. Sleep / resume (D3 → D0: reboot the DSP and rebuild the pipelines)
-2. Headphones + jack detection (DA7219, SSP2)
-3. Headset mic and internal DMIC
+Done:
+- ✅ Speakers (1.0.0)
+- ✅ Headphones + jack detection with automatic switching, tested (1.1.0)
+- ✅ Built-in mics (DMIC), tested (1.1.0)
+- ✅ One-click setup exe (1.1.1)
+
+Next:
+1. Sleep / resume (D3 → D0: reboot the DSP and rebuild the pipelines) and the `0xE6` bluescreen fix, being tested for 1.1.2
+2. Headset mic: built, needs a test with a headset that has a mic
+3. Headphones plugged in before boot
 4. More formats, hardware volume, other Chromebook boards
 
 ## License
