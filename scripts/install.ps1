@@ -88,6 +88,10 @@ $CoolStarDrivers = @(
 )
 
 function Install-CoolStarDrivers {
+    # best effort: a failure here just leaves the hardware checks below to
+    # report what's missing (and pnputil's stderr must not throw)
+    $ErrorActionPreference = 'Continue'
+    $ProgressPreference = 'SilentlyContinue'   # Invoke-WebRequest is slow with it
     $all = Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue
     $installedAny = $false
     foreach ($drv in $CoolStarDrivers) {
