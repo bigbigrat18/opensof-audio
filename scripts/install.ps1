@@ -48,6 +48,11 @@ function Stop-Install([int]$code, [string[]]$lines) {
     exit $code
 }
 
+# the after-reboot run has no setup around it to keep a log: keep our own
+if ($AfterReboot) {
+    try { Start-Transcript -Path (Join-Path $here 'install.log') -Append | Out-Null } catch { }
+}
+
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
     [Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $isAdmin) {
@@ -82,7 +87,7 @@ $CoolStarDrivers = @(
        Hash = @{ inf = '6bd342cd4a48fa11aa8f6f5f5576a8dfe32092b5e32270934478ecdd3277b1dc'
                  sys = '5da3fc53309ec722875dd917abded1bf2d05315129ecf4d3deda7b7913c9a6ff'
                  cat = '5d52850eb0380b2402ef78649025c4e42228995e031b70136bbe7093fa47da95' } },
-    @{ Name = 'MAX98357A amp (1.0.2)'; Device = 'ACPI\MX98357A*'
+    @{ Name = 'MAX98357A amp (1.0.2)'; Device = @('ACPI\MX98357A*', 'ACPI\MX98360A*')
        Dir = 'csaudioacp2x/drivers/max98357a'; File = 'max98357a'
        Hash = @{ inf = 'ccf24141f64389d01409015ea0c362a00b87c2e9eb68ef7594a21371907922de'
                  sys = '6f066d88047f0cec15c47521061db530a6242942217527f765c94b3918a65b4a'
@@ -97,7 +102,7 @@ function Install-CoolStarDrivers {
     $all = Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue
     $installedAny = $false
     foreach ($drv in $CoolStarDrivers) {
-        $devs = @($all | Where-Object { $_.InstanceId -like $drv.Device })
+        $devs = @($all | Where-Object { $id = $_.InstanceId; @($drv.Device | Where-Object { $id -like $_ }).Count -gt 0 })
         if ($devs.Count -eq 0) { continue }   # not this hardware
         $missing = @($devs | Where-Object {
             (Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName 'DEVPKEY_Device_DriverProvider' `
@@ -196,7 +201,7 @@ if ($adsp.Count -eq 0 -and $busPending -and $AfterReboot) {
 }
 
 $codec = $present | Where-Object { $_.InstanceId -like 'ACPI\DLGS7219*' }
-$amp = $present | Where-Object { $_.InstanceId -like 'ACPI\MX98357A*' }
+$amp = $present | Where-Object { $_.InstanceId -like 'ACPI\MX98357A*' -or $_.InstanceId -like 'ACPI\MX98360A*' }
 if (-not ($codec -and $amp) -and -not $Force) {
     $msg = @("This driver is only tested with a DA7219 codec + MAX98357A amp.")
     if (-not $codec) { $msg += "  DA7219 (ACPI\DLGS7219) not found." }

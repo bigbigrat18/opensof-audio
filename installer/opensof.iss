@@ -46,6 +46,12 @@ Name: "coolstar"; Description: "Download and install CoolStar's free audio bus, 
 [Files]
 Source: "{#PackageDir}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
+[Icons]
+Name: "{autoprograms}\OpenSOF Audio diagnostics"; Filename: "powershell.exe"; \
+  Parameters: "-NoProfile -NoExit -ExecutionPolicy Bypass -File ""{app}\diag.ps1"""; WorkingDir: "{app}"
+Name: "{autoprograms}\OpenSOF Audio install log"; Filename: "{win}\notepad.exe"; \
+  Parameters: """{app}\install.log"""
+
 [UninstallRun]
 Filename: "powershell.exe"; \
   Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\uninstall.ps1"""; \

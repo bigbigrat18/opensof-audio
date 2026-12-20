@@ -2,6 +2,19 @@
 # Prints the OpenSOF Audio device state and the DSP boot diagnostics the
 # driver writes to the registry. Paste the output when reporting results.
 
+# the chips and who drives them (shows what's missing before anything else)
+Write-Host "=== Audio chips ==="
+$chips = Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object {
+    $_.InstanceId -match '^PCI\\VEN_8086&DEV_3198|^CSAUDIO\\ADSP|^ACPI\\(DLGS7219|MX98357A|MX98360A)' }
+if (-not $chips) { Write-Host "none found (not a Gemini Lake + DA7219 Chromebook?)" }
+foreach ($c in $chips) {
+    $prov = (Get-PnpDeviceProperty -InstanceId $c.InstanceId -KeyName 'DEVPKEY_Device_DriverProvider' -ErrorAction SilentlyContinue).Data
+    if (-not $prov) { $prov = 'no driver' }
+    Write-Host ("{0,-8} {1,-12} {2}" -f $c.Status, $prov, $c.InstanceId)
+}
+Write-Host ("Test mode  : {0}" -f $(if ((Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control' -ErrorAction SilentlyContinue).SystemStartOptions -match 'TESTSIGNING') { 'on' } else { 'OFF (OpenSOF can''t load)' }))
+Write-Host ""
+
 $devs = Get-PnpDevice | Where-Object { $_.InstanceId -like 'CSAUDIO\ADSP*' }
 if (-not $devs) {
     Write-Warning "No CSAUDIO\ADSP device found. Is CoolStar's sklhdaudbus (HD Audio bus) driver installed?"
