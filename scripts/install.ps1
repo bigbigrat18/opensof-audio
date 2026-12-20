@@ -217,6 +217,19 @@ if ($bcd -notmatch 'testsigning\s+Yes') {
             "Turn Secure Boot off in the firmware setup (docs/INSTALL.md, step 4), then run the installer again.")
     }
     $needReboot = $true
+} else {
+    # On in the boot config isn't enough: it has to be on in the Windows
+    # that's running now (e.g. turned on by hand and not restarted yet).
+    $opts = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control' -ErrorAction SilentlyContinue).SystemStartOptions
+    if ($opts -notmatch 'TESTSIGNING') {
+        if ($AfterReboot) {
+            Stop-Install 12 @(
+                "Test signing is set but still not active after the restart: Secure Boot is probably on.",
+                "Turn Secure Boot off in the firmware setup (docs/INSTALL.md, step 3), then run the installer again.")
+        }
+        Write-Host "Test signing is on but Windows hasn't been restarted since."
+        $needReboot = $true
+    }
 }
 
 # --- certificate -----------------------------------------------------------
