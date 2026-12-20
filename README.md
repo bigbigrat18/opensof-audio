@@ -5,7 +5,7 @@ built on [Sound Open Firmware](https://github.com/thesofproject/sof).
 It replaces the paid SOF DSP driver in CoolStar's stack and works alongside
 CoolStar's **free, open-source** bus, codec and amp drivers.
 
-**Version 1.1.3**: speakers, headphones (with automatic switching) and the built-in microphones work in Windows, sleep and wake work, and the one-click setup exe now installs CoolStar's free drivers for you too. 🔊🎧🎤😴
+**Version 1.1.4**: speakers, headphones (with automatic switching) and the built-in microphones work in Windows, sleep and wake work, and the one-click setup exe now installs CoolStar's free drivers for you too. 🔊🎧🎤😴
 
 ## What works
 
@@ -24,9 +24,10 @@ CoolStar's **free, open-source** bus, codec and amp drivers.
 | **Microphone** endpoint: built-in mics (DMIC, 2 of the 4 mic inputs) | ✅ |
 | Headset mic (switches in when a headset is plugged in) | 🧪 built, not tested yet |
 
-Tested on the **Dell Chromebook 3100 2-in-1 (`grabbiter`, Gemini Lake)** with
-DA7219 + MAX98357A. The non-touch **Dell Chromebook 3100 (`fleex`)** has the
-same chips (checked in ChromeOS) and is being tested next. Other Gemini Lake
+Tested on the **Dell Chromebook 3100 2-in-1 (`grabbiter`)** and the non-touch
+**Dell Chromebook 3100 (`fleex`)**, both Gemini Lake with DA7219 +
+MAX98357A. The fleex was set up from a fresh Windows with nothing but the
+setup exe. Other Gemini Lake
 boards with the same two chips should work but haven't been tested yet. See [docs/fleex.md](docs/fleex.md) for the board notes
 and hardware test log, and [RESEARCH.md](RESEARCH.md) for background.
 
