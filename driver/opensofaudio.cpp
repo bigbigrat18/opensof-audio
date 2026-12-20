@@ -22,7 +22,7 @@
 #include "opensof_stream.h"
 #include "opensof_jack.h"
 
-#define OSOF_VERSION "1.1.2"
+#define OSOF_VERSION "1.1.3"
 #define OSOF_POOL_TAG 'FOSO'
 #define OSOF_FW_DIR L"\\SystemRoot\\System32\\drivers\\opensof\\"
 #define OSOF_LOG_SIZE 32768

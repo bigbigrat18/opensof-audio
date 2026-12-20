@@ -40,6 +40,9 @@ UninstallDisplayName=OpenSOF Audio
 CloseApplications=no
 SetupLogging=yes
 
+[Tasks]
+Name: "coolstar"; Description: "Download and install CoolStar's free audio bus, DA7219 and MAX98357A drivers if they're missing (needs internet)"
+
 [Files]
 Source: "{#PackageDir}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
@@ -64,6 +67,8 @@ begin
             '" -Quiet';
   if Force then
     Params := Params + ' -Force';
+  if not WizardIsTaskSelected('coolstar') then
+    Params := Params + ' -NoCoolStar';
   Params := Params + ' > "' + ExpandConstant('{app}\install.log') + '" 2>&1';
   if not Exec(ExpandConstant('{cmd}'), Params, ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, Code) then
     Code := 1;
@@ -93,8 +98,9 @@ begin
     0: ;
     3010: RestartNeeded := True;
     10: Fail('No supported audio DSP was found.' + #13#10#13#10 +
-             'Install CoolStar''s free audio bus driver (sklhdaudbus) first. If it is installed, this ' +
-             'Chromebook isn''t supported yet: only Gemini Lake Chromebooks are.');
+             'CoolStar''s free audio bus driver (sklhdaudbus) isn''t installed and couldn''t be downloaded ' +
+             '(check the internet connection and the log), or this Chromebook isn''t supported yet: only ' +
+             'Gemini Lake Chromebooks are.');
     11: Fail('Not installed: this Chromebook doesn''t have the DA7219 codec + MAX98357A amp.');
     12: Fail('Windows test signing is off and can''t be turned on because Secure Boot is enabled.' + #13#10#13#10 +
              'Turn Secure Boot off in the firmware setup (see the install guide), then run this setup again.');

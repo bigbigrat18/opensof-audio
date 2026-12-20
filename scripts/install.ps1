@@ -3,7 +3,8 @@
 #
 # The setup .exe runs this for you. By hand, from an elevated PowerShell:
 #   Set-ExecutionPolicy -Scope Process Bypass -Force
-#   .\install.ps1            (add -Force to skip the codec/amp check)
+#   .\install.ps1            (add -Force to skip the codec/amp check,
+#                             -NoCoolStar to not download CoolStar's drivers)
 # Full guide: docs/INSTALL.md
 #
 # Exit codes (the setup .exe relies on them):
@@ -11,7 +12,8 @@
 #   3010  installed, restart needed (test signing was just turned on; the
 #         install finishes by itself after the restart)
 #   1     not elevated / unexpected error
-#   10    no Gemini Lake audio DSP (CoolStar's sklhdaudbus missing?)
+#   10    no Gemini Lake audio DSP (CoolStar's sklhdaudbus missing and
+#         couldn't be downloaded?)
 #   11    DA7219 + MAX98357A not both present (re-run with -Force)
 #   12    test signing is off and can't be turned on (Secure Boot is on)
 #   13    the driver install itself failed
@@ -19,7 +21,8 @@
 param(
     [switch]$Force,        # install even without DA7219 + MAX98357A
     [switch]$Quiet,        # called by the setup .exe: no diag dump at the end
-    [switch]$AfterReboot   # second half, run once after the restart
+    [switch]$AfterReboot,  # second half, run once after the restart
+    [switch]$NoCoolStar    # don't download CoolStar's free drivers
 )
 
 $ErrorActionPreference = 'Stop'
@@ -51,10 +54,100 @@ if (-not $isAdmin) {
         # RunOnce may start us without admin rights: ask for them
         $psArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$($MyInvocation.MyCommand.Path)`" -AfterReboot"
         if ($Force) { $psArgs += ' -Force' }
+        if ($NoCoolStar) { $psArgs += ' -NoCoolStar' }
         Start-Process powershell.exe -Verb RunAs -ArgumentList $psArgs
         exit 0
     }
     Stop-Install 1 @("Run this as Administrator.")
+}
+
+# --- CoolStar's free drivers ------------------------------------------------
+# The audio bus (sklhdaudbus), DA7219 codec and MAX98357A amp drivers are
+# CoolStar's, free and signed. They're not shipped here: when a device that
+# needs one has no CoolStar driver yet, the files are downloaded from
+# CoolStar's own driverinstallers repository, pinned to one commit and
+# checked against known SHA-256 hashes, then installed with pnputil.
+$CoolStarCommit = 'f8934bb69c809ac747380de2b253be27238d9ee6'
+$CoolStarBase = "https://raw.githubusercontent.com/coolstar/driverinstallers/$CoolStarCommit"
+$CoolStarDrivers = @(
+    @{ Name = 'audio bus (sklhdaudbus 1.0.6)'; Device = 'PCI\VEN_8086&DEV_3198*'
+       Dir = 'sklhdaudbus/drivers/sklhdaudbus'; File = 'sklhdaudbus'
+       Hash = @{ inf = '2ebd6af8084740a1c343a61feefb7284ddc3f59838fc2de208470dcd6269041f'
+                 sys = '299247b08b7c2d9eef2e624798f134767bdbc135e488eba4bf3fbebc7a08d5e9'
+                 cat = 'fca98f2cfcb2a4cde99ba148dcc9769100cbf52fa35e82f95c363518c464cc1a' } },
+    @{ Name = 'DA7219 codec (1.0.1)'; Device = 'ACPI\DLGS7219*'
+       Dir = 'csaudioacp2x/drivers/da7219'; File = 'da7219'
+       Hash = @{ inf = '768b7bcda1feaef94e674441e178afba270c607c1fd4a2c829452dfc188547cf'
+                 sys = '5da3fc53309ec722875dd917abded1bf2d05315129ecf4d3deda7b7913c9a6ff'
+                 cat = '5d52850eb0380b2402ef78649025c4e42228995e031b70136bbe7093fa47da95' } },
+    @{ Name = 'MAX98357A amp (1.0.2)'; Device = 'ACPI\MX98357A*'
+       Dir = 'csaudioacp2x/drivers/max98357a'; File = 'max98357a'
+       Hash = @{ inf = '55f27e3e44183d4c078d3382f5c39e120d23894efb450180e030ced20ce08274'
+                 sys = '6f066d88047f0cec15c47521061db530a6242942217527f765c94b3918a65b4a'
+                 cat = 'eb8ae81e37b16963325c996c357d08ebddef2a85e26ef11e22fcbd2649d710b7' } }
+)
+
+function Install-CoolStarDrivers {
+    $all = Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue
+    $installedAny = $false
+    foreach ($drv in $CoolStarDrivers) {
+        $devs = @($all | Where-Object { $_.InstanceId -like $drv.Device })
+        if ($devs.Count -eq 0) { continue }   # not this hardware
+        $missing = @($devs | Where-Object {
+            (Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName 'DEVPKEY_Device_DriverProvider' `
+                -ErrorAction SilentlyContinue).Data -ne 'CoolStar' })
+        if ($missing.Count -eq 0) {
+            Write-Host "CoolStar $($drv.Name): already installed."
+            continue
+        }
+        Write-Host "CoolStar $($drv.Name): not installed, downloading it from CoolStar's GitHub..."
+        $dir = Join-Path $env:TEMP "OpenSOF-CoolStar\$($drv.File)"
+        New-Item -ItemType Directory -Path $dir -Force | Out-Null
+        $ok = $true
+        foreach ($ext in 'inf', 'sys', 'cat') {
+            $name = "$($drv.File).$ext"
+            $out = Join-Path $dir $name
+            try {
+                Invoke-WebRequest -UseBasicParsing -Uri "$CoolStarBase/$($drv.Dir)/$name" -OutFile $out
+            } catch {
+                Write-Warning "  download of $name failed: $($_.Exception.Message)"
+                $ok = $false
+                break
+            }
+            $hash = (Get-FileHash -Algorithm SHA256 -Path $out).Hash.ToLower()
+            if ($hash -ne $drv.Hash[$ext]) {
+                Write-Warning "  $name doesn't match the expected file (hash $hash); not installing it."
+                $ok = $false
+                break
+            }
+        }
+        if (-not $ok) {
+            Write-Warning "  Install CoolStar's $($drv.Name) driver by hand (docs/INSTALL.md), then run setup again."
+            continue
+        }
+        $res = pnputil /add-driver (Join-Path $dir "$($drv.File).inf") /install 2>&1 | Out-String
+        if ($LASTEXITCODE -eq 0 -or $LASTEXITCODE -eq 3010) {
+            Write-Host "  installed."
+            $installedAny = $true
+        } else {
+            Write-Warning "  pnputil failed ($LASTEXITCODE): $res"
+        }
+    }
+    if ($installedAny) {
+        # the bus creates the DSP device once it starts: give it a moment
+        pnputil /scan-devices 2>&1 | Out-Null
+        for ($i = 0; $i -lt 15; $i++) {
+            if (Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue |
+                    Where-Object { $_.InstanceId -like "$HardwareId*" }) { break }
+            Start-Sleep -Seconds 1
+        }
+    }
+}
+
+if (-not $NoCoolStar) {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor
+        [Net.SecurityProtocolType]::Tls12
+    try { Install-CoolStarDrivers } catch { Write-Warning "Installing CoolStar's drivers failed: $_" }
 }
 
 # --- hardware checks -------------------------------------------------------
@@ -63,7 +156,7 @@ $adsp = @($present | Where-Object { $_.InstanceId -like "$HardwareId*" })
 if ($adsp.Count -eq 0) {
     Stop-Install 10 @(
         "No Gemini Lake audio DSP found ($HardwareId).",
-        "Either CoolStar's free audio bus driver (sklhdaudbus) isn't installed, or this Chromebook isn't supported yet.",
+        "Either CoolStar's free audio bus driver (sklhdaudbus) isn't installed (and couldn't be downloaded), or this Chromebook isn't supported yet.",
         "See docs/INSTALL.md, 'Is my Chromebook supported?'.")
 }
 
@@ -105,6 +198,7 @@ if ($needReboot) {
     pnputil /add-driver $inf | Out-Null
     $cmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$($MyInvocation.MyCommand.Path)`" -AfterReboot"
     if ($Force) { $cmd += ' -Force' }
+    if ($NoCoolStar) { $cmd += ' -NoCoolStar' }
     New-Item -Path $RunOnceKey -Force | Out-Null
     Set-ItemProperty -Path $RunOnceKey -Name $RunOnceName -Value $cmd
     Write-Host "Test signing is now on. Restart Windows; the install finishes by itself after that."

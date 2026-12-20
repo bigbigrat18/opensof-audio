@@ -5,7 +5,7 @@ built on [Sound Open Firmware](https://github.com/thesofproject/sof).
 It replaces the paid SOF DSP driver in CoolStar's stack and works alongside
 CoolStar's **free, open-source** bus, codec and amp drivers.
 
-**Version 1.1.2**: speakers, headphones (with automatic switching) and the built-in microphones work in Windows, sleep and wake work, and it comes with a one-click setup exe. 🔊🎧🎤😴
+**Version 1.1.3**: speakers, headphones (with automatic switching) and the built-in microphones work in Windows, sleep and wake work, and the one-click setup exe now installs CoolStar's free drivers for you too. 🔊🎧🎤😴
 
 ## What works
 
@@ -52,11 +52,11 @@ and hardware test log, and [RESEARCH.md](RESEARCH.md) for background.
 
 👉 **Follow the step-by-step guide: [docs/INSTALL.md](docs/INSTALL.md)**
 
-Short version: install CoolStar's free `sklhdaudbus`, `da7219` and
-`max98357a` drivers, turn **Secure Boot off**, then run
-**`OpenSOF-Audio-Setup-x.y.z.exe`** from the Releases page. It turns test
-signing on, takes over the audio DSP and finishes by itself after a restart
-if one is needed. Then pick **Speakers** and **Microphone** in Sound settings.
+Short version: turn **Secure Boot off**, then run
+**`OpenSOF-Audio-Setup-x.y.z.exe`** from the Releases page. It downloads
+CoolStar's free `sklhdaudbus`, `da7219` and `max98357a` drivers if they're
+missing, turns test signing on, takes over the audio DSP and finishes by
+itself after a restart if one is needed. Then pick **Speakers** and **Microphone** in Sound settings.
 
 ## Other Chromebooks: contributions welcome! 🙌
 

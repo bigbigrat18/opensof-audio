@@ -29,13 +29,15 @@ You need:
 
 1. **Windows on MrChromebox UEFI firmware.** If Windows is already installed
    and booting, you have this.
-2. **CoolStar's free drivers** for the audio bus, codec and amp. They're part
-   of CoolStar's Chromebook Windows driver set
-   (<https://coolstar.org/chromebook/windows-install.html>):
+2. **CoolStar's free drivers** for the audio bus, codec and amp:
    - the **HD Audio / audio bus driver** (`sklhdaudbus`)
    - the **DA7219** codec driver
    - the **MAX98357A** amp driver
 
+   **Since 1.1.3 the setup downloads and installs these for you** if they're
+   missing (it needs an internet connection). They come straight from
+   CoolStar's own [driverinstallers](https://github.com/coolstar/driverinstallers)
+   repository, pinned to one version and checked before they're installed.
    OpenSOF Audio replaces only the **paid** part, the SOF audio DSP driver.
 
 ## 2. Check your hardware (optional)
@@ -56,8 +58,8 @@ You should see three devices:
 | `ACPI\DLGS7219` | DA7219 codec |
 | `ACPI\MX98357A` | MAX98357A speaker amp |
 
-- **The DSP line is missing:** CoolStar's audio bus driver isn't installed,
-  or your Chromebook isn't Gemini Lake.
+- **The DSP line is missing:** CoolStar's audio bus driver isn't installed
+  yet (the setup installs it), or your Chromebook isn't Gemini Lake.
 - **The DA7219 or MAX98357A line is missing:** your board uses different
   audio chips, and it isn't supported yet.
 
@@ -75,6 +77,8 @@ between firmware versions.
    - Windows SmartScreen may warn about an unknown publisher: click
      **More info → Run anyway**.
 2. Run it and click through. Setup:
+   - downloads and installs CoolStar's free bus, DA7219 and MAX98357A drivers
+     if they're missing (there's a checkbox to turn this off)
    - checks your hardware
    - turns on Windows test signing
    - trusts the package's test certificate
