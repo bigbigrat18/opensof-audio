@@ -5,7 +5,7 @@ built on [Sound Open Firmware](https://github.com/thesofproject/sof).
 It replaces the paid SOF DSP driver in CoolStar's stack and works alongside
 CoolStar's **free, open-source** bus, codec and amp drivers.
 
-**Version 1.1.2**: speakers, headphones (with automatic switching) and the built-in microphones work in Windows, and it now comes with a one-click setup exe. 🔊🎧🎤
+**Version 1.1.2**: speakers, headphones (with automatic switching) and the built-in microphones work in Windows, sleep and wake work, and it comes with a one-click setup exe. 🔊🎧🎤😴
 
 ## What works
 
@@ -32,9 +32,6 @@ and hardware test log, and [RESEARCH.md](RESEARCH.md) for background.
 
 ## Known issues (to be fixed later)
 
-- **Occasional bluescreen (`0xE6`, IOMMU DMA violation)** after a while of
-  use, also seen around sleep. Being investigated; the driver has no power
-  management yet either, so prefer shutdown/restart over long sleeps.
 - **Headphones plugged in before boot aren't detected:** unplug and plug
   them back in once Windows is up.
 - **Built-in mics:** only one mic pair (PDM controller 0) is used. If the
@@ -94,12 +91,12 @@ Done:
 - ✅ Headphones + jack detection with automatic switching, tested (1.1.0)
 - ✅ Built-in mics (DMIC), tested (1.1.0)
 - ✅ One-click setup exe (1.1.1)
+- ✅ Sleep / wake and the `0xE6` bluescreen fix, tested (1.1.2)
 
 Next:
-1. Sleep / resume (D3 → D0: reboot the DSP and rebuild the pipelines) and the `0xE6` bluescreen fix, being tested for 1.1.2
-2. Headset mic: built, needs a test with a headset that has a mic
-3. Headphones plugged in before boot
-4. More formats, hardware volume, other Chromebook boards
+1. Headset mic: built, needs a test with a headset that has a mic
+2. Headphones plugged in before boot
+3. More formats, hardware volume, other Chromebook boards
 
 ## License
 

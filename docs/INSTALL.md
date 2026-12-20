@@ -15,8 +15,7 @@ Chromebook running Windows. With the setup program it takes about 5 minutes.
 
 - Speakers, headphones (with automatic switching) and the built-in mics work.
   The headset mic should work too but hasn't been tested yet.
-- **An occasional bluescreen** has been seen after a while of use and around
-  sleep. It's being investigated. Shutting down instead of long sleeps is safest.
+- Sleep and wake work (since 1.1.2, which also fixed the `0xE6` bluescreen).
 - The driver is **test-signed**, so Windows must run in **test signing mode**.
   - You'll see a small "Test Mode" watermark in the corner of the desktop.
   - Some games with anti-cheat, and some other apps, refuse to run in test
