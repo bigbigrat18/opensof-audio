@@ -22,7 +22,8 @@ param(
     [switch]$Force,        # install even without DA7219 + MAX98357A
     [switch]$Quiet,        # called by the setup .exe: no diag dump at the end
     [switch]$AfterReboot,  # second half, run once after the restart
-    [switch]$NoCoolStar    # don't download CoolStar's free drivers
+    [switch]$NoCoolStar,   # don't download CoolStar's free drivers
+    [switch]$CoolStarOnly  # only the CoolStar step (setup runs it first)
 )
 
 $ErrorActionPreference = 'Stop'
@@ -153,11 +154,29 @@ if (-not $NoCoolStar) {
         [Net.SecurityProtocolType]::Tls12
     try { Install-CoolStarDrivers } catch { Write-Warning "Installing CoolStar's drivers failed: $_" }
 }
+if ($CoolStarOnly) { exit 0 }
 
 # --- hardware checks -------------------------------------------------------
 $present = Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue
 $adsp = @($present | Where-Object { $_.InstanceId -like "$HardwareId*" })
+# CoolStar's bus is installed but its DSP device isn't there yet: a freshly
+# installed bus often only creates it after a restart. Finish after it.
+$busPending = $false
 if ($adsp.Count -eq 0) {
+    $bus = @($present | Where-Object { $_.InstanceId -like 'PCI\VEN_8086&DEV_3198*' })
+    foreach ($b in $bus) {
+        $prov = (Get-PnpDeviceProperty -InstanceId $b.InstanceId -KeyName 'DEVPKEY_Device_DriverProvider' `
+            -ErrorAction SilentlyContinue).Data
+        if ($prov -eq 'CoolStar') { $busPending = $true }
+    }
+}
+if ($adsp.Count -eq 0 -and $busPending -and $AfterReboot) {
+    Stop-Install 10 @(
+        "CoolStar's audio bus is installed, but no Gemini Lake audio DSP showed up even after the restart.",
+        "This Chromebook may not be supported yet. Run diag.ps1 from the install folder and open an issue with its output.")
+} elseif ($adsp.Count -eq 0 -and $busPending) {
+    Write-Host "CoolStar's audio bus is installed but the audio DSP shows up only after a restart."
+} elseif ($adsp.Count -eq 0) {
     Stop-Install 10 @(
         "No Gemini Lake audio DSP found ($HardwareId).",
         "Either CoolStar's free audio bus driver (sklhdaudbus) isn't installed (and couldn't be downloaded), or this Chromebook isn't supported yet.",
@@ -196,16 +215,17 @@ Import-Certificate -FilePath $cer -CertStoreLocation Cert:\LocalMachine\TrustedP
 
 $inf = Join-Path $here 'opensofaudio\opensofaudio.inf'
 
-if ($needReboot) {
-    # Test signing only takes effect after a restart: stage the package now
-    # and bind it to the DSP once Windows can load it.
+if ($needReboot -or $busPending) {
+    # Test signing only takes effect after a restart, and a new bus may only
+    # create the DSP device after one: stage the package now and bind it to
+    # the DSP after the restart.
     pnputil /add-driver $inf | Out-Null
     $cmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$($MyInvocation.MyCommand.Path)`" -AfterReboot"
     if ($Force) { $cmd += ' -Force' }
     if ($NoCoolStar) { $cmd += ' -NoCoolStar' }
     New-Item -Path $RunOnceKey -Force | Out-Null
     Set-ItemProperty -Path $RunOnceKey -Name $RunOnceName -Value $cmd
-    Write-Host "Test signing is now on. Restart Windows; the install finishes by itself after that."
+    Write-Host "Restart Windows; the install finishes by itself after that."
     exit 3010
 }
 

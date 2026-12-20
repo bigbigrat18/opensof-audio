@@ -57,19 +57,21 @@ Type: files; Name: "{app}\install.log"
 [Code]
 var
   RestartNeeded: Boolean;
+  LogStarted: Boolean;
 
-function RunInstallScript(Force: Boolean): Integer;
+function RunScript(const Extra: String): Integer;
 var
-  Params: String;
+  Params, Redirect: String;
   Code: Integer;
 begin
   Params := '/c powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{app}\install.ps1') +
-            '" -Quiet';
-  if Force then
-    Params := Params + ' -Force';
-  if not WizardIsTaskSelected('coolstar') then
-    Params := Params + ' -NoCoolStar';
-  Params := Params + ' > "' + ExpandConstant('{app}\install.log') + '" 2>&1';
+            '" -Quiet ' + Extra;
+  if LogStarted then
+    Redirect := ' >> "'
+  else
+    Redirect := ' > "';
+  LogStarted := True;
+  Params := Params + Redirect + ExpandConstant('{app}\install.log') + '" 2>&1';
   if not Exec(ExpandConstant('{cmd}'), Params, ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, Code) then
     Code := 1;
   Result := Code;
@@ -86,13 +88,18 @@ var
 begin
   if CurStep <> ssPostInstall then
     Exit;
-  WizardForm.StatusLabel.Caption := 'Installing the audio driver...';
-  Code := RunInstallScript(False);
+  // 1) CoolStar's free bus, codec and amp drivers first, 2) then OpenSOF
+  if WizardIsTaskSelected('coolstar') then begin
+    WizardForm.StatusLabel.Caption := 'Downloading and installing CoolStar''s free audio drivers...';
+    RunScript('-CoolStarOnly');
+  end;
+  WizardForm.StatusLabel.Caption := 'Installing the OpenSOF audio driver...';
+  Code := RunScript('-NoCoolStar');
   if Code = 11 then begin
     if MsgBox('This Chromebook doesn''t have the DA7219 codec + MAX98357A amp this driver is tested with.' + #13#10#13#10 +
               'Install anyway? You will most likely get no sound.',
               mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
-      Code := RunInstallScript(True);
+      Code := RunScript('-NoCoolStar -Force');
   end;
   case Code of
     0: ;
